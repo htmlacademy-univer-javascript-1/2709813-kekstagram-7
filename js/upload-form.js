@@ -1,5 +1,7 @@
 import { initScale, resetScale } from './scale.js';
 import { initEffects, resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './messages.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -10,6 +12,7 @@ const uploadFormElement = document.querySelector('.img-upload__form');
 const fileInputElement = uploadFormElement.querySelector('.img-upload__input');
 const overlayElement = uploadFormElement.querySelector('.img-upload__overlay');
 const cancelButtonElement = uploadFormElement.querySelector('.img-upload__cancel');
+const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
 const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
 const descriptionInputElement = uploadFormElement.querySelector('.text__description');
 
@@ -76,8 +79,23 @@ pristine.addValidator(
   `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`
 );
 
+const toggleSubmitButton = (isDisabled) => {
+  submitButtonElement.disabled = isDisabled;
+};
+
+const resetFormState = () => {
+  uploadFormElement.reset();
+  fileInputElement.value = '';
+  resetScale();
+  resetEffects();
+  pristine.reset();
+};
+
 const onDocumentKeydown = (evt) => {
   if (evt.key === 'Escape') {
+    if (document.querySelector('.error')) {
+      return;
+    }
     evt.preventDefault();
     closeUploadForm();
   }
@@ -97,10 +115,24 @@ const onCancelButtonClick = () => {
   closeUploadForm();
 };
 
-const onFormSubmit = (evt) => {
+const onFormSubmit = async (evt) => {
+  evt.preventDefault();
+
   const isValid = pristine.validate();
   if (!isValid) {
-    evt.preventDefault();
+    return;
+  }
+
+  toggleSubmitButton(true);
+
+  try {
+    await sendData(new FormData(uploadFormElement));
+    closeUploadForm();
+    showSuccessMessage();
+  } catch (err) {
+    showErrorMessage();
+  } finally {
+    toggleSubmitButton(false);
   }
 };
 
@@ -116,12 +148,7 @@ function closeUploadForm() {
   overlayElement.classList.add('hidden');
   bodyElement.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
-
-  uploadFormElement.reset();
-  fileInputElement.value = '';
-  resetScale();
-  resetEffects();
-  pristine.reset();
+  resetFormState();
 }
 
 const initUploadForm = () => {
