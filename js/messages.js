@@ -48,6 +48,8 @@ const openMessage = (template, buttonSelector, onClose) => {
   const messageElement = template.cloneNode(true);
   const actionButton = messageElement.querySelector(buttonSelector);
 
+  messageElement.style.zIndex = '100';
+
   activeMessageElement = messageElement;
   closeCallback = onClose || null;
 
