@@ -6,6 +6,8 @@ import { showSuccessMessage, showErrorMessage } from './messages.js';
 const MAX_HASHTAGS = 5;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_REGEX = /^#[a-zа-яё0-9]{1,19}$/i;
+const FILE_TYPES = ['image/jpeg', 'image/png'];
+const DEFAULT_PREVIEW_SRC = 'img/upload-default-image.jpg';
 
 const bodyElement = document.querySelector('body');
 const uploadFormElement = document.querySelector('.img-upload__form');
@@ -15,6 +17,7 @@ const cancelButtonElement = uploadFormElement.querySelector('.img-upload__cancel
 const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
 const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
 const descriptionInputElement = uploadFormElement.querySelector('.text__description');
+const previewImageElement = uploadFormElement.querySelector('.img-upload__preview img');
 
 const pristine = new Pristine(uploadFormElement, {
   classTo: 'img-upload__field-wrapper',
@@ -23,6 +26,7 @@ const pristine = new Pristine(uploadFormElement, {
 });
 
 let hashtagErrorMessage = '';
+let previewObjectUrl = null;
 
 const parseHashtags = (value) => value
   .trim()
@@ -83,9 +87,18 @@ const toggleSubmitButton = (isDisabled) => {
   submitButtonElement.disabled = isDisabled;
 };
 
+const revokePreviewUrl = () => {
+  if (previewObjectUrl) {
+    URL.revokeObjectURL(previewObjectUrl);
+    previewObjectUrl = null;
+  }
+};
+
 const resetFormState = () => {
   uploadFormElement.reset();
   fileInputElement.value = '';
+  revokePreviewUrl();
+  previewImageElement.src = DEFAULT_PREVIEW_SRC;
   resetScale();
   resetEffects();
   pristine.reset();
@@ -108,6 +121,19 @@ const onTextFieldKeydown = (evt) => {
 };
 
 const onFileInputChange = () => {
+  const file = fileInputElement.files && fileInputElement.files[0];
+  if (!file) {
+    return;
+  }
+
+  if (!FILE_TYPES.includes(file.type)) {
+    fileInputElement.value = '';
+    return;
+  }
+
+  revokePreviewUrl();
+  previewObjectUrl = URL.createObjectURL(file);
+  previewImageElement.src = previewObjectUrl;
   openUploadForm();
 };
 
