@@ -1,49 +1,39 @@
-// thumbnails.js
 import { openBigPicture } from './big-picture.js';
 
-const picturesContainer = document.querySelector('.pictures');
-const pictureTemplate = document.querySelector('#picture')
+const picturesContainerElement = document.querySelector('.pictures');
+const pictureTemplateElement = document.querySelector('#picture')
   .content
   .querySelector('.picture');
 
-/**
- * Создаёт отдельный DOM-элемент миниатюры
- * @param {Object} picture — объект фотографии
- * @returns {HTMLElement}
- */
-const createThumbnail = (picture) => {
+const createThumbnailElement = (picture) => {
   const { url, description, likes, comments } = picture;
-  const pictureElement = pictureTemplate.cloneNode(true);
+  const pictureElement = pictureTemplateElement.cloneNode(true);
 
-  const pictureImg = pictureElement.querySelector('.picture__img');
-  pictureImg.src = url;
-  pictureImg.alt = description;
+  const pictureImageElement = pictureElement.querySelector('.picture__img');
+  pictureImageElement.src = url;
+  pictureImageElement.alt = description;
 
   pictureElement.querySelector('.picture__likes').textContent = likes;
   pictureElement.querySelector('.picture__comments').textContent = comments.length;
 
-  // Добавляем обработчик клика для открытия полноэкранного режима
-  pictureElement.addEventListener('click', (evt) => {
+  const onPictureElementClick = (evt) => {
     evt.preventDefault();
     openBigPicture(picture);
-  });
+  };
+
+  pictureElement.addEventListener('click', onPictureElementClick);
 
   return pictureElement;
 };
 
-/**
- * Отрисовывает переданные фотографии в блок .pictures
- * @param {Array} pictures — массив с объектами фотографий
- */
 const renderThumbnails = (pictures) => {
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {
-    const thumbnailElement = createThumbnail(picture);
-    fragment.append(thumbnailElement);
+    fragment.append(createThumbnailElement(picture));
   });
 
-  picturesContainer.append(fragment);
+  picturesContainerElement.append(fragment);
 };
 
 export { renderThumbnails };

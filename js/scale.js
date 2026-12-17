@@ -2,7 +2,7 @@ const SCALE_STEP = 25;
 const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const DEFAULT_SCALE = 100;
-const SCALE_DIVISOR = 100;
+const PERCENT_DIVISOR = 100;
 
 const uploadFormElement = document.querySelector('.img-upload__form');
 const smallerButtonElement = uploadFormElement.querySelector('.scale__control--smaller');
@@ -15,7 +15,7 @@ let currentScale = DEFAULT_SCALE;
 const applyScale = (value) => {
   currentScale = value;
   scaleInputElement.value = `${value}%`;
-  previewImageElement.style.transform = `scale(${value / SCALE_DIVISOR})`;
+  previewImageElement.style.transform = `scale(${value / PERCENT_DIVISOR})`;
 };
 
 const onSmallerButtonClick = () => {

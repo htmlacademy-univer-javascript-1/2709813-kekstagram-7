@@ -11,6 +11,7 @@ loadData()
     renderThumbnails(photos);
     initFilters(photos);
   })
-  .catch(() => {
+  .catch((err) => {
+    void err;
     showDataLoadError();
   });
