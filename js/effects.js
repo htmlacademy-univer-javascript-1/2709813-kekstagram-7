@@ -1,33 +1,73 @@
+const DEFAULT_EFFECT = 'none';
+const EFFECT_CONNECT_MODE = 'lower';
+const EFFECT_UPDATE_EVENT = 'update';
+const INITIAL_SLIDER_MIN = 0;
+const INITIAL_SLIDER_MAX = 1;
+const INITIAL_SLIDER_START = 1;
+const INITIAL_SLIDER_STEP = 0.1;
+const DECIMAL_PLACES = 1;
+const FIRST_SLIDER_VALUE_INDEX = 0;
+
+const CHROME_MIN = 0;
+const CHROME_MAX = 1;
+const CHROME_STEP = 0.1;
+
+const SEPIA_MIN = 0;
+const SEPIA_MAX = 1;
+const SEPIA_STEP = 0.1;
+
+const MARVIN_MIN = 0;
+const MARVIN_MAX = 100;
+const MARVIN_STEP = 1;
+
+const PHOBOS_MIN = 0;
+const PHOBOS_MAX = 3;
+const PHOBOS_STEP = 0.1;
+
+const HEAT_MIN = 1;
+const HEAT_MAX = 3;
+const HEAT_STEP = 0.1;
+
 const EFFECTS = {
   chrome: {
-    min: 0,
-    max: 1,
-    step: 0.1,
-    getFilter: (value) => `grayscale(${value})`,
+    min: CHROME_MIN,
+    max: CHROME_MAX,
+    step: CHROME_STEP,
+    getFilter(value) {
+      return `grayscale(${value})`;
+    },
   },
   sepia: {
-    min: 0,
-    max: 1,
-    step: 0.1,
-    getFilter: (value) => `sepia(${value})`,
+    min: SEPIA_MIN,
+    max: SEPIA_MAX,
+    step: SEPIA_STEP,
+    getFilter(value) {
+      return `sepia(${value})`;
+    },
   },
   marvin: {
-    min: 0,
-    max: 100,
-    step: 1,
-    getFilter: (value) => `invert(${value}%)`,
+    min: MARVIN_MIN,
+    max: MARVIN_MAX,
+    step: MARVIN_STEP,
+    getFilter(value) {
+      return `invert(${value}%)`;
+    },
   },
   phobos: {
-    min: 0,
-    max: 3,
-    step: 0.1,
-    getFilter: (value) => `blur(${value}px)`,
+    min: PHOBOS_MIN,
+    max: PHOBOS_MAX,
+    step: PHOBOS_STEP,
+    getFilter(value) {
+      return `blur(${value}px)`;
+    },
   },
   heat: {
-    min: 1,
-    max: 3,
-    step: 0.1,
-    getFilter: (value) => `brightness(${value})`,
+    min: HEAT_MIN,
+    max: HEAT_MAX,
+    step: HEAT_STEP,
+    getFilter(value) {
+      return `brightness(${value})`;
+    },
   },
 };
 
@@ -39,9 +79,9 @@ const sliderElement = uploadFormElement.querySelector('.effect-level__slider');
 const effectsListElement = uploadFormElement.querySelector('.effects__list');
 const defaultEffectRadioElement = uploadFormElement.querySelector('#effect-none');
 
-let activeEffect = 'none';
+let activeEffect = DEFAULT_EFFECT;
 
-const formatValue = (value) => Number.isInteger(value) ? String(value) : String(Number(value.toFixed(1)));
+const formatValue = (value) => parseFloat(value.toFixed(DECIMAL_PLACES)).toString();
 
 const hideSlider = () => {
   effectLevelContainerElement.classList.add('hidden');
@@ -54,8 +94,7 @@ const showSlider = () => {
 };
 
 const updateEffectOutput = (rawValue) => {
-  const numericValue = Number(rawValue);
-  const formattedValue = formatValue(numericValue);
+  const formattedValue = formatValue(+rawValue);
   effectLevelValueElement.value = formattedValue;
 
   const effectConfig = EFFECTS[activeEffect];
@@ -67,32 +106,27 @@ const updateEffectOutput = (rawValue) => {
 const createSlider = () => {
   noUiSlider.create(sliderElement, {
     range: {
-      min: 0,
-      max: 1,
+      min: INITIAL_SLIDER_MIN,
+      max: INITIAL_SLIDER_MAX,
     },
-    start: 1,
-    step: 0.1,
-    connect: 'lower',
+    start: INITIAL_SLIDER_START,
+    step: INITIAL_SLIDER_STEP,
+    connect: EFFECT_CONNECT_MODE,
   });
 
-  sliderElement.noUiSlider.on('update', (values) => {
-    if (activeEffect === 'none') {
+  sliderElement.noUiSlider.on(EFFECT_UPDATE_EVENT, (sliderValues) => {
+    if (activeEffect === DEFAULT_EFFECT) {
       return;
     }
-    updateEffectOutput(values[0]);
+    updateEffectOutput(sliderValues[FIRST_SLIDER_VALUE_INDEX]);
   });
 };
 
 const applyEffect = (effectName) => {
   activeEffect = effectName;
-
-  if (effectName === 'none') {
-    hideSlider();
-    return;
-  }
-
   const effectConfig = EFFECTS[effectName];
-  if (!effectConfig) {
+
+  if (effectName === DEFAULT_EFFECT || !effectConfig) {
     hideSlider();
     return;
   }
@@ -112,16 +146,16 @@ const applyEffect = (effectName) => {
 };
 
 const onEffectsChange = (evt) => {
-  const targetRadio = evt.target.closest('.effects__radio');
-  if (!targetRadio) {
+  const targetRadioElement = evt.target.closest('.effects__radio');
+  if (!targetRadioElement) {
     return;
   }
-  applyEffect(targetRadio.value);
+  applyEffect(targetRadioElement.value);
 };
 
 const resetEffects = () => {
   defaultEffectRadioElement.checked = true;
-  applyEffect('none');
+  applyEffect(DEFAULT_EFFECT);
 };
 
 const initEffects = () => {
